@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mapa de Talleres de Artesanía</title>
+
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+#container {
+  display: flex;
+  height: 100vh;
+}
+#sidebar {
+  width: 280px;
+  padding: 10px;
+  background: #f7f7f7;
+  border-right: 1px solid #ccc;
+  overflow-y: auto;
+}
+#map {
+  flex: 1;
+}
+label {
+  display: block;
+  margin: 5px 0;
+}
+button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 10px;
+  background: #2c7be5;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.taller {
+  padding: 6px;
+  border-bottom: 1px solid #ddd;
+  cursor: pointer;
+}
+.taller:hover {
+  background: #e8f0ff;
+}
+</style>
+</head>
+
+<body>
+
+<div id="container">
+
+<div id="sidebar">
+  <strong>🧶 Talleres de Artesanía</strong>
+
+  <label><input type="checkbox" value="ceramica" checked> Cerámica</label>
+  <label><input type="checkbox" value="textil" checked> Textil</label>
+  <label><input type="checkbox" value="mimbre" checked> Mimbre</label>
+  <label><input type="checkbox" value="greda" checked> Greda</label>
+
+  <button onclick="filtrar()">Filtrar</button>
+
+  <p><strong>Resultados</strong></p>
+  <div id="lista"></div>
+</div>
+
+<div id="map"></div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const map = L.map('map').setView([-33.45, -70.66], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+const talleres = [
+  { nombre: "Taller Cerámica Pomaire", tipo: "ceramica", lat: -33.7936, lon: -71.1646 },
+  { nombre: "Taller Textil Mapuche", tipo: "textil", lat: -38.7397, lon: -72.5984 },
+  { nombre: "Taller Mimbre Chimbarongo", tipo: "mimbre", lat: -34.7044, lon: -71.0394 },
+  { nombre: "Taller Greda Tradicional", tipo: "greda", lat: -33.4489, lon: -70.6693 }
+];
+
+let markers = [];
+
+mostrar(talleres);
+
+function mostrar(lista) {
+  markers.forEach(m => map.removeLayer(m.marker));
+  markers = [];
+  document.getElementById("lista").innerHTML = "";
+
+  lista.forEach(t => {
+    const marker = L.marker([t.lat, t.lon])
+      .addTo(map)
+      .bindPopup(t.nombre);
+
+    const div = document.createElement("div");
+    div.className = "taller";
+    div.innerText = t.nombre;
+
+    div.onclick = () => {
+      map.setView([t.lat, t.lon], 13);
+      marker.openPopup();
+    };
+
+    document.getElementById("lista").appendChild(div);
+    markers.push({ marker, tipo: t.tipo });
+  });
+}
+
+function filtrar() {
+  const activos = Array.from(
+    document.querySelectorAll("input[type=checkbox]:checked")
+  ).map(c => c.value);
+
+  const filtrados = talleres.filter(t => activos.includes(t.tipo));
+  mostrar(filtrados);
+}
+</script>
+
+</body>
+</html>
